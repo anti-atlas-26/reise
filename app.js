@@ -1,6 +1,6 @@
 'use strict';
 {
-const VERSION='1.3';
+const VERSION='1.4';
 const $=s=>document.querySelector(s);
 /* Elemente immer über Text bauen, nie über HTML aus Daten */
 const h=(tag,att,...kinder)=>{const e=document.createElement(tag);for(const k in att||{}){const v=att[k];if(v===false||v==null)continue;if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='wert')e.value=v;else if(k==='an')e.checked=v;else e.setAttribute(k,v===true?'':v)}for(const c of kinder.flat())if(c!=null&&c!==false)e.append(c);return e};
@@ -12,7 +12,7 @@ let speicherOk=true;
 const lies=(k,sonst)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):sonst}catch(e){return sonst}};
 const schreib=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));speicherOk=true}catch(e){speicherOk=false}return speicherOk};
 /* Fehlende Teile einer Reisedatei auffüllen, damit jede Reise funktioniert */
-const ergaenze=d=>{if(!d)return d;for(const k of ['fluege','unterkuenfte','touren','vorbereitung','packliste','notruf','vertretungen','infos','notfallschritte'])if(!Array.isArray(d[k]))d[k]=[];d.zeitversatz=d.zeitversatz||0;d.touren.forEach(t=>{t.wp=t.wp||[];t.orte=t.orte||[];t.hinweise=t.hinweise||[]});d.tage.forEach(t=>{t.ablauf=t.ablauf||[];t.fahrten=t.fahrten||[]});return d};
+const ergaenze=d=>{if(!d)return d;for(const k of ['fluege','unterkuenfte','touren','vorbereitung','packliste','notruf','vertretungen','infos','notfallschritte'])if(!Array.isArray(d[k]))d[k]=[];d.zeitversatz=d.zeitversatz||0;d.touren.forEach(t=>{t.wp=t.wp||[];t.orte=t.orte||[];t.hinweise=t.hinweise||[]});d.tage.forEach(t=>{t.ablauf=t.ablauf||[];t.fahrten=t.fahrten||[];t.ziele=t.ziele||[]});return d};
 const kennung=d=>d.titel+'|'+d.tage[0].datum;
 let R=ergaenze(lies('reise',null));
 const leer={haken:{},eigene:{pack:[],vorb:[]},notizen:{},kontakte:[],tel:{},fix:null,wetter:null,verbrauch:[]};
@@ -49,50 +49,59 @@ const meter=m=>m<950?Math.round(m/10)*10+' m':komma(m/1000)+' km';
 const flaeche=(a,b,H)=>{const mi=Math.min(...a),ma=Math.max(...a),sp=Math.max(ma-mi,60);return 'M0 '+H+a.map((v,i)=>'L'+(i/(a.length-1)*b).toFixed(1)+' '+(H-6-(v-mi)/sp*(H-12)).toFixed(1)).join('')+'L'+b+' '+H+'Z'};
 const silhouette=(a,b,H,kl)=>svg('svg',{viewBox:`0 0 ${b} ${H}`,preserveAspectRatio:'none','aria-hidden':'true',class:kl||''},svg('path',{d:flaeche(a,b,H)}));
 /* Farbwelt je Tag: aus dem Feld szene oder aus Titel und Tour erkannt */
-const SZ=['berge','tal','canyon','felsen','oase','kueste'];
+const SZ=['stadt','kueste','berge','tal','felsen','canyon'];
+/* Palmen nur im Süden, sonst Nadelbäume */
+const sued=()=>{const u=R&&(R.unterkuenfte[0]||null),t=R&&R.touren[0],b=u&&u.lat?u.lat:t?t.strecke[0]/1e5:50;return Math.abs(b)<38};
 const szene=(T,i)=>{if(!T)return 'berge';if(T.szene)return T.szene;const t=T.tour&&R.touren.find(x=>x.id===T.tour),x=T.titel+' '+(t?t.name:''),o=t?t.orte.flat().join(' '):'';
- for(const [n,m] of [['heim',/Rückreise|Heimreise|Abreise/i],['flug',/Anreise|Hinflug|Anfahrt/i],['kueste',/Küste|Strand|Meer|Insel|Beach/i]])if(m.test(x))return n;
- if(/Oase/i.test(x+o))return 'oase';for(const [n,m] of [['felsen',/Fels|Stein/i],['canyon',/Canyon|Schlucht|Klamm|Valley/i],['berge',/Pass|Gipfel|Berg|Alm|Kamm/i],['tal',/Wasserf|Tal|Wald|See/i]])if(m.test(x))return n;return SZ[(i||0)%SZ.length]};
+ for(const [n,m] of [['heim',/Rückreise|Heimreise|Abreise/i],['flug',/Anreise|Hinflug|Anfahrt/i],['kueste',/Küste|Strand|Meer|Insel|Beach|Hafen|see\b/i],['stadt',/Stadt|City|Museum|Markt|Altstadt|\bDom\b/i]])if(m.test(x))return n;
+ if(/Oase/i.test(x+o))return 'oase';for(const [n,m] of [['felsen',/Fels|Stein/i],['canyon',/Canyon|Schlucht|Klamm|Valley/i],['berge',/Pass|Gipfel|Berg|Alm|Kamm/i],['tal',/Wasserf|Tal|Wald/i]])if(m.test(x))return n;return SZ[(i||0)%SZ.length]};
 const szeneTour=t=>{const i=R.tage.findIndex(T=>T.tour===t.id);return szene(i>=0?R.tage[i]:{titel:t.name,tour:t.id},i)};
 const pf=(d,c,x)=>svg('path',Object.assign({d,class:c},x||{}));
 const palme=(x,y,g)=>svg('g',{transform:`translate(${x} ${y}) scale(${g})`},pf('M0 3C-2 -9 1 -19 5 -29','stamm'),pf('M5 -29q-9 -9 -17 -1M5 -29q-5 -13 -15 -12M5 -29q1 -13 9 -15M5 -29q9 -11 17 -5M5 -29q11 -4 15 6M5 -29q-9 -2 -12 8','blatt'));
-const haeuser=(x,y,g)=>svg('g',{transform:`translate(${x} ${y}) scale(${g})`},pf('M0 2V-13H11V-20H23V-11H34V2Z','haus'),pf('M4 -8h3v4h-3zM15 -15h3v4h-3zM15 -6h3v8h-3zM27 -7h3v4h-3z','fenster'));
+const tanne=(x,y,g)=>svg('g',{transform:`translate(${x} ${y}) scale(${g})`},pf('M0 3V-8','stamm'),pf('M0 -44L10 -26H5L14 -12H-14L-5 -26H-10Z','nadel'));
+/* Stadtsilhouette mit beleuchteten Fenstern, Grundlinie bei y, Breite rund 210 */
+const stadt=(x,y,g)=>svg('g',{transform:`translate(${x} ${y}) scale(${g})`},pf('M0 6V-34H22V-52H40V-26H54V-70L62 -92L70 -70V-26H84V-46H108V-22H120V-60H128V-68H140V-60H148V-30H160V-44Q173 -62 186 -44V-24H210V6Z','turm'),pf('M173 -53V-64','mast'),pf('M5 -28h4v5h-4zM13 -28h4v5h-4zM5 -16h4v5h-4zM27 -45h4v5h-4zM27 -33h4v5h-4zM60 -62h4v7h-4zM60 -46h4v7h-4zM89 -39h4v5h-4zM98 -39h4v5h-4zM89 -27h4v5h-4zM98 -15h4v5h-4zM125 -53h4v5h-4zM134 -53h4v5h-4zM125 -40h4v5h-4zM134 -28h4v5h-4zM166 -36h4v7h-4zM176 -36h4v7h-4zM194 -17h4v5h-4z','licht'));
+const leuchtturm=(x,y,g)=>svg('g',{transform:`translate(${x} ${y}) scale(${g})`},pf('M-7 2L-5 -36H5L7 2Z','weiss'),pf('M-6.300 -10L-5.900 -18H5.900L6.300 -10ZM-5.400 -28L-5 -36H5L5.400 -28Z','rot'),pf('M-5 -36V-43H5V-36ZM-7 -43L0 -50L7 -43Z','turm'));
+const boot=(x,y,g)=>svg('g',{transform:`translate(${x} ${y}) scale(${g})`},pf('M-14 0H14L7 7H-7Z','rot'),pf('M-1 -2V-30L19 -5Z','weiss'),pf('M-4 -2V-24L-17 -5Z','weiss'));
+const haeuser=(x,y,g)=>!sued()?svg('g',{transform:`translate(${x} ${y}) scale(${g})`},pf('M0 2V-10H16V2ZM20 2V-13H36V2Z','haus'),pf('M-3 -9L8 -19L19 -9ZM17 -12L28 -23L39 -12Z','dach'),pf('M5 -6h4v5h-4zM25 -8h4v5h-4z','fenster')):svg('g',{transform:`translate(${x} ${y}) scale(${g})`},pf('M0 2V-13H11V-20H23V-11H34V2Z','haus'),pf('M4 -8h3v4h-3zM15 -15h3v4h-3zM15 -6h3v8h-3zM27 -7h3v4h-3z','fenster'));
 const stein=(x,y,b,ho,c)=>pf(`M${x} ${y}q${-b*.12} ${-ho*.75} ${b*.32} ${-ho}q${b*.42} ${-ho*.12} ${b*.6} ${ho*.42}q${b*.14} ${ho*.3} ${b*.06} ${ho*.58}Z`,c);
 const flieger=(x,y,g)=>svg('g',{transform:`translate(${x} ${y}) scale(${g}) rotate(-14)`},pf('M-92 0H-20','spur'),pf('M-16 -3 L12 -4 Q22 -3 24 0 Q22 3 12 4 L-16 2 L-21 -10 L-16 -10 Z','weiss'),pf('M-3 1 L-13 17 H-8 L9 1 Z','weiss'),pf('M0 -4 L-8 -14 H-4 L9 -4 Z','weiss'));
 const wolke=(x,y,g)=>pf(`M${x} ${y}h${46*g}q${7*g} ${-9*g} ${-6*g} ${-11*g}q${-3*g} ${-14*g} ${-17*g} ${-9*g}q${-13*g} ${-7*g} ${-16*g} ${7*g}q${-13*g} 0 ${-7*g} ${13*g}Z`,'wolke');
 const bild=(n,a)=>{const B=400,H=170,b=[];const mi=a?Math.min(...a):0,sp=a?Math.max(Math.max(...a)-mi,60):1,y=x=>a?H-16-(a[Math.max(0,Math.min(100,Math.round(x/B*100)))]-mi)/sp*50:H-26-9*Math.sin(x/62)-5*Math.sin(x/23);
- const auf=(x,g)=>palme(x,y(x)+2,g);
+ const auf=(x,g)=>(sued()||n==='oase'?palme:tanne)(x,y(x)+2,g);
  if(n==='heim')b.push(pf('M58 30h1M120 14h1M172 44h1M236 20h1M20 62h1M366 26h1M328 58h1M96 58h1','stern'));
  b.push(svg('circle',{cx:n==='heim'?86:306,cy:n==='heim'?96:58,r:46,class:'hof'}),svg('circle',{cx:n==='heim'?86:306,cy:n==='heim'?96:58,r:33,class:'hof'}),svg('circle',{cx:n==='heim'?86:306,cy:n==='heim'?96:58,r:21,class:'sonne'}));
  if(n!=='kueste')b.push(pf('M0 112L38 82L66 98L112 60L150 92L190 72L232 104L284 78L322 100L362 70L400 94V170H0Z','fern'));
  if(n==='flug'||n==='heim')b.push(wolke(34,34,1),wolke(330,34,.8));
- if(n==='kueste')b.push(pf('M0 84H400V170H0Z','meer'),pf('M0 84L0 52Q26 46 52 58Q66 40 88 62L92 84H74Q70 68 58 70Q48 72 48 84Z','mittel'),pf('M112 97q9 -6 18 0t18 0t18 0M250 104q9 -6 18 0t18 0t18 0t18 0M176 114q9 -6 18 0t18 0t18 0M30 112q9 -6 18 0t18 0M330 118q9 -6 18 0t18 0','welle'),pf('M196 96L224 96L217 103H203Z','rot'),pf('M209 94V66L229 91Z','weiss'),pf('M206 94V72L193 91Z','weiss'));
+ if(n==='kueste')b.push(pf('M0 84H400V170H0Z','meer'),pf('M0 84L0 52Q26 46 52 58Q66 40 88 62L92 84H74Q70 68 58 70Q48 72 48 84Z','mittel'),pf('M112 97q9 -6 18 0t18 0t18 0M250 104q9 -6 18 0t18 0t18 0t18 0M176 114q9 -6 18 0t18 0t18 0M30 112q9 -6 18 0t18 0M330 118q9 -6 18 0t18 0','welle'),boot(210,97,1));
  else if(n==='canyon'||n==='oase')b.push(pf('M0 40H34L46 58H70L80 84H104L118 116L176 170H0Z','mittel'),pf('M400 46H372L360 62H338L326 92H300L286 122L226 170H400Z','mittel'),pf('M0 58H40M0 76H70M0 94H88M400 66H352M400 84H332M400 102H306','schicht'));
+ else if(n==='stadt')b.push(pf('M0 122Q60 96 120 112T250 104T400 112V170H0Z','mittel'),stadt(-4,150,.95),stadt(198,150,.98));
+ else if(n==='flug'||n==='heim')b.push(pf('M0 118Q50 88 104 106T210 100T312 104T400 92V170H0Z','mittel'),stadt(96,148,.8));
  else if(n==='felsen')b.push(pf('M0 122Q60 96 120 116T250 108T400 116V170H0Z','mittel'),stein(26,132,74,58,'f1'),stein(88,134,52,36,'f2'),stein(214,130,66,48,'f3'),stein(262,132,86,70,'f1'),stein(336,134,58,40,'f4'));
  else b.push(pf(n==='berge'?'M0 128L30 104L58 116L104 74L128 94L152 82L196 122L246 92L276 108L330 66L364 98L400 84V170H0Z':'M0 118Q50 88 104 106T210 100T312 104T400 92V170H0Z','mittel'));
  if(n==='berge')b.push(pf('M104 74L128 94L118 93L111 99L100 90L90 87Z M330 66L352 86L340 85L332 94L322 82L311 83Z','schnee'));
  if(n==='tal')b.push(pf('M196 101V140M202 101V142M208 101V138','fall'));
  let d=`M0 ${H}`;for(let x=0;x<=B;x+=4)d+=`L${x} ${y(x).toFixed(1)}`;b.push(pf(d+`L${B} ${H}Z`,'vorn'));
- const st={flug:[[30,.9],[52,.65],[352,1]],heim:[[356,1],[334,.7]],tal:[[34,1],[60,.75],[118,.8],[330,1.05],[356,.75]],canyon:[[62,.95],[338,1],[362,.7]],oase:[[24,1.1],[50,.8],[92,1],[150,.7],[262,.8],[318,1.15],[346,.85],[378,1]],felsen:[[372,.7]],berge:[[24,.7]],kueste:[[364,1.1],[388,.8]]}[n]||[];
+ const st={flug:[[30,.9],[52,.65],[352,1]],heim:[[356,1],[334,.7]],tal:[[34,1],[60,.75],[118,.8],[330,1.05],[356,.75]],canyon:[[62,.95],[338,1],[362,.7]],oase:[[24,1.1],[50,.8],[92,1],[150,.7],[262,.8],[318,1.15],[346,.85],[378,1]],felsen:[[372,.7]],berge:[[24,.7]],kueste:[[372,1.05],[392,.75]],stadt:[[190,.6],[384,.75]]}[n]||[];
  for(const [x,g] of st)b.push(auf(x,g));
- if(n==='berge')b.push(haeuser(196,y(212)+3,1),haeuser(236,y(250)+4,.8));if(n==='flug')b.push(haeuser(96,y(114)+4,.9));
+ if(n==='berge')b.push(haeuser(196,y(212)+3,1),haeuser(236,y(250)+4,.8));if(n==='kueste')b.push(leuchtturm(330,y(330)+3,1.1));
  if(n==='flug')b.push(flieger(190,34,.95));if(n==='heim')b.push(flieger(262,40,.95));
  if(['tal','berge','canyon'].includes(n))b.push(pf('M168 34q6 -6 10 0q4 -6 10 0M200 48q5 -5 8 0q3 -5 8 0','vogel'));
  return svg('svg',{viewBox:`0 0 ${B} ${H}`,preserveAspectRatio:'xMidYMax slice','aria-hidden':'true',class:'bild'},...b)};
-/* Titelbild: Die Bergketten sind die echten Höhenprofile der Touren, hinten die erste */
-const KETTE=['#f7a072','#ea7a63','#cf5a68','#a8456f','#7b356f','#4d2560'];
-const titelbild=()=>{const B=400,H=520,ts=(R?R.touren:[]).slice(0,6),n=ts.length>1?ts.length:5,b=[];
- b.push(pf('M22 34h1M44 84h1M16 128h1M366 22h1M386 76h1M352 116h1','stern'));
- for(const [q,k] of [[92,'hof'],[68,'hof'],[45,'sonne']])b.push(svg('circle',{cx:262,cy:206,r:q,class:k}));
- b.push(pf('M92 150q8 -8 14 0q6 -8 14 0M132 172q6 -6 11 0q5 -6 11 0M70 186q5 -5 9 0q4 -5 9 0','vogel'));
- let vorn=null;for(let i=0;i<n;i++){const a=ts.length>1?ts[i].hoehe:Array.from({length:101},(_,x)=>50*Math.sin(x/(9+i*2)+i*2)+26*Math.sin(x/4.3+i)+12*Math.sin(x/2+i*3)),mi=Math.min(...a),sp=Math.max(...a)-mi||1,grund=262+(i+1)*(196/n),hub=78-i*4,y=x=>grund-(a[Math.max(0,Math.min(100,Math.round(x/4)))]-mi)/sp*hub;
-  let d=`M0 ${H}`;for(let x=0;x<=B;x+=4)d+=`L${x} ${y(x).toFixed(1)}`;const e=pf(d+`L${B} ${H}Z`,'');e.setAttribute('fill',KETTE[Math.round(i*5/Math.max(1,n-1))]);b.push(e);vorn=y}
- for(const [x,g] of [[34,2.1],[74,1.4],[356,1.9],[322,1.25]])b.push(palme(x,vorn(x)+4,g));b.push(haeuser(168,vorn(190)+6,1.6));
- return svg('svg',{viewBox:`0 0 ${B} ${H}`,preserveAspectRatio:'xMidYMax slice','aria-hidden':'true',class:'bild'},...b)};
+/* Titelbild für jede Reise: Berge, Stadt und Meer */
+const titelbild=()=>svg('svg',{viewBox:'0 0 400 520',preserveAspectRatio:'xMidYMax slice','aria-hidden':'true',class:'bild'},
+ pf('M22 34h1M44 84h1M16 128h1M366 22h1M386 76h1M352 116h1','stern'),...[[92,'hof'],[68,'hof'],[45,'sonne']].map(([q,k])=>svg('circle',{cx:246,cy:214,r:q,class:k})),
+ flieger(118,166,.9),
+ pf('M0 318L40 276L78 300L128 232L176 292L214 262L262 310L316 226L362 284L400 250V420H0Z','k1'),pf('M128 232L152 262L141 260L131 270L120 258L108 259ZM316 226L342 259L329 256L319 268L308 255L296 254Z','gipfel'),
+ pf('M0 352L58 312L104 340L160 302L226 350L284 318L344 292L400 330V420H0Z','k2'),
+ stadt(-6,404,1.12),stadt(231,404,.42),pf('M302 410Q336 366 372 362T400 352V410Z','k3'),tanne(352,374,.8),tanne(388,362,1),leuchtturm(326,386,1),
+ pf('M0 400H400V520H0Z','see'),pf('M214 414h64M224 428h44M206 442h78M230 456h32M220 470h52','glanz'),
+ pf('M20 424q9 -6 18 0t18 0t18 0M120 446q9 -6 18 0t18 0M318 430q9 -6 18 0t18 0t18 0M36 476q9 -6 18 0t18 0t18 0M300 486q9 -6 18 0t18 0t18 0M150 496q9 -6 18 0t18 0','welle'),
+ boot(112,472,1.5),boot(338,454,.8));
 /* Kurz beim Öffnen zeigen, Tippen schließt sofort; höchstens alle 30 Minuten, nie vor Notfall oder Standort */
 const start=()=>{if(!R||!['','#heute'].includes(location.hash)||matchMedia('(prefers-reduced-motion:reduce)').matches||Date.now()-lies('start',0)<18e5)return;schreib('start',Date.now());
  const a=R.tage[0].datum,z=R.tage[R.tage.length-1].datum,n=tageBis(a),km=R.touren.reduce((x,t)=>x+t.m,0)/1000,i=R.tage.findIndex(t=>t.datum===heuteIso());
- const e=h('div',{class:'start','aria-hidden':'true'},titelbild(),h('div',{class:'titel'},h('p',{},`${datum(a)} bis ${datum(z)}`),h('strong',{},R.titel),h('p',{class:'zahl'},n>0?`Noch ${n} ${n===1?'Tag':'Tage'}`:i>=0?`Tag ${i+1} von ${R.tage.length}`:'Schöne Erinnerungen'),R.touren.length>0&&h('p',{},`${R.touren.length} ${R.touren.length===1?'Tour':'Touren'}, ${komma(km,0)} km zu Fuß`)));
+ const e=h('div',{class:'start','aria-hidden':'true'},titelbild(),h('div',{class:'titel'},h('p',{},`${datum(a)} bis ${datum(z)}`),h('strong',{},R.titel),h('p',{class:'zahl'},n>0?`Noch ${n} ${n===1?'Tag':'Tage'}`:i>=0?`Tag ${i+1} von ${R.tage.length}`:'Schöne Erinnerungen'),R.touren.length>0&&h('p',{},`${R.touren.length} ${R.touren.length===1?'Tour':'Touren'}, ${komma(km,0)} km`)));
  const weg=()=>{if(e.classList.contains('aus'))return;e.classList.add('aus');setTimeout(()=>e.remove(),450)};e.addEventListener('click',weg);addEventListener('hashchange',weg,{once:true});document.body.append(e);setTimeout(weg,2200)};
 const IC={weg:'M5 20c0-6 14-5 14-11a4 4 0 0 0-8 0M5 20h.01M15 5h.01',auf:'M3 19 10 7l4 6 2-3 5 9zM17 3v4M15 5l2-2 2 2',ab:'M3 19 10 7l4 6 2-3 5 9zM17 3v4M15 5l2 2 2-2',zeit:'M12 7v5l3 2M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z',auto:'M4 16v-4l2-5h12l2 5v4zM4 12h16M7 16v2M17 16v2M8 14h.01M16 14h.01',bett:'M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5M7 11h.01',stift:'M4 20l1-4L16 5l3 3L8 19z',flug:'M10 13 3 10l1-2 8 1 5-5c2-1 3 0 2 2l-5 5 1 8-2 1-3-7-3 3v2l-1 1-2-3-3-2 1-1h2z',tasche:'M6 8h12v12H6zM9 8V5h6v3M6 13h12',haken:'M4 12l5 5L20 6',sonne:'M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1 1M18 18l1 1M19 5l-1 1M6 18l-1 1',not:'M12 3 2 20h20zM12 10v4M12 17h.01',handy:'M7 3h10v18H7zM11 18h2',info:'M12 11v6M12 7h.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z'};
 const ic=n=>svg('svg',{viewBox:'0 0 24 24',class:'ic','aria-hidden':'true'},svg('path',{d:IC[n]}));
@@ -167,8 +176,9 @@ heute(){const i=tagIndex(),T=R.tage[i],t=T.tour&&tour(T.tour),u=T.schlaf&&unterk
  const st=n===0?'Heute':nah>0&&i===0?`Noch ${nah} ${nah===1?'Tag':'Tage'}`:`Tag ${i+1} von ${R.tage.length}`;
  return [h('section',{class:'band'},h('div',{class:'tagwahl',role:'group','aria-label':'Reisetag wählen'},R.tage.map((x,j)=>h('button',{type:'button','data-s':szene(x,j),'aria-pressed':String(i===j),onclick:()=>{tag=j;zeig()}},datum(x.datum)))),h('p',{},`${st}, ${datum(T.datum)}`),h('h1',{},T.titel),so&&h('p',{},`Hell von ${so[0]} bis ${so[1]} Uhr Ortszeit`),bild(szene(T,i),t&&t.hoehe)),
  t&&[werte(t),h('a',{class:'knopf haupt breit',href:'#tour-'+t.id},'Tour ansehen: '+t.name)],
- kopf('zeit','Ablauf'),h('ul',{class:'ablauf'},T.ablauf.map(a=>a[0]?h('li',{},h('span',{},a[0]),h('span',{},a[1])):h('li',{class:'ohne'},a[1]))),
+ T.ablauf.length>0&&kopf('zeit','Ablauf'),T.ablauf.length>0&&h('ul',{class:'ablauf'},T.ablauf.map(a=>a[0]?h('li',{},h('span',{},a[0]),h('span',{},a[1])):h('li',{class:'ohne'},a[1]))),
  T.hinweis&&h('div',{class:'feld acht'},ic('not'),h('p',{},T.hinweis)),
+ T.ziele.length>0&&[kopf('weg','Das schauen wir an'),T.ziele.map(z=>h('div',{class:'feld'},h('h3',{},z.name),z.text&&h('p',{},z.text),z.lat!=null&&h('div',{class:'reihe'},h('a',{class:'knopf',href:geo(z.lat,z.lng,z.name)},'In Karten-App'))))],
  T.fahrten.length>0&&[kopf('auto','Mit dem Auto'),T.fahrten.map(fahrt)],
  u&&[kopf('bett','Übernachtung'),haus(u)],
  kopf('stift','Notiz'),notiz(T.datum)]},
@@ -228,7 +238,7 @@ const notiz=d=>h('textarea',{id:'n-'+d,'aria-label':'Notiz '+datum(d),placeholde
 /* ---------- Rahmen ---------- */
 const TITEL={reise:'Reiseplan',touren:'Touren',tour:'Tour',standort:'Standort',mehr:'Mehr',pack:'Packliste',vorb:'Vorbereitung',notizen:'Notizen',wetter:'Wetter',notfall:'Notfall',app:'App und Daten'};
 const zeig=bleib=>{const y=scrollY,[v,id]=(location.hash.slice(1)||'heute').split('-'),n=S[v]?v:'heute';kartenNeu=null;const M=$('main'),tt=n==='tour'&&R&&tour(id);document.documentElement.dataset.s=!R?'start':n==='heute'?szene(R.tage[tagIndex()],tagIndex()):tt?szeneTour(tt):'v-'+n;const mf=$('meta[name=theme-color]');if(mf)mf.content=farbe('--band');
- $('#titel').textContent=R?(TITEL[n]||R.titel):'Reisebegleiter';const unter=['pack','vorb','notizen','wetter','notfall','app','tour'].includes(n);$('#zurueck').hidden=!unter||!R;$('#zurueck').href=n==='tour'?'#touren':'#mehr';$('#sos').hidden=!R;$('nav').hidden=!R;
+ $('#titel').textContent=R?(TITEL[n]||R.titel):'Reisebegleiter';const unter=['pack','vorb','notizen','wetter','notfall','app','tour'].includes(n);$('#zurueck').hidden=!unter||!R;$('#zurueck').href=n==='tour'?'#touren':'#mehr';$('#sos').hidden=!R;$('nav').hidden=!R;$('nav a[href="#touren"]').hidden=!R||!R.touren.length;
  document.querySelectorAll('nav a').forEach(a=>{const h=a.getAttribute('href').slice(1),an=h===n||(n==='tour'&&h==='touren')||(unter&&n!=='tour'&&h==='mehr');an?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
  const inh=R?S[n](id):[h('section',{class:'band willkommen'},h('h1',{},'Willkommen'),h('p',{},'Dein Reisebegleiter für unterwegs, auch ohne Internet.'),titelbild()),h('p',{},'Die App ist noch leer. Lade einmal deine Reisedatei. Sie bleibt nur auf diesem Handy.'),einleser()];
  M.replaceChildren(...[!speicherOk&&h('p',{class:'feld warn'},h('b',{},'Speichern klappt nicht. '),'Notizen gehen verloren.'),inh].flat(9).filter(x=>x!=null&&x!==false));scrollTo(0,bleib?y:0);const g=M.querySelector('.tagwahl [aria-pressed=true]');if(g)g.parentNode.scrollLeft=g.offsetLeft-g.parentNode.offsetLeft-60};

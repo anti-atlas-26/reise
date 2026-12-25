@@ -1,5 +1,5 @@
-const NAME = 'reisebegleiter-1.3';
-const DATEIEN = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'symbol-192.png', 'symbol-512.png'];
+const NAME = 'reisebegleiter-1.4';
+const DATEIEN = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'app-192.png', 'app-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(DATEIEN.map(d => new Request(d, {cache: 'reload'}))))));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(k => Promise.all(k.filter(n => n.startsWith('reisebegleiter-') && n !== NAME).map(n => caches.delete(n))))
