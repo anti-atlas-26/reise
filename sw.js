@@ -1,4 +1,4 @@
-const NAME = 'reisebegleiter-1.4';
+const NAME = 'reisebegleiter-1.5';
 const DATEIEN = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest', 'app-192.png', 'app-512.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(NAME).then(c => c.addAll(DATEIEN.map(d => new Request(d, {cache: 'reload'}))))));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

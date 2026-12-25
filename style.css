@@ -8,7 +8,7 @@
 [data-s=kueste]{--band:#0a5a87;--mi:#1f9fbd;--warm:#ffe2a4;--fern:#8fd0dc;--mittel:#4d7f96;--vorn:#e8bd78;--blau:light-dark(#0a6391,#7fd0f5);--berg:#4d7f96}
 [data-s=stadt]{--band:#3a2d7c;--mi:#b9507f;--warm:#ffc27a;--fern:#c07aa0;--mittel:#8d4f8f;--vorn:#2c2358;--blau:light-dark(#4a3a96,#beb2ff);--berg:#b9507f}
 [data-s=heim]{--band:#252a63;--mi:#7a4a92;--warm:#ffab7c;--fern:#8d6aa8;--mittel:#57407f;--vorn:#33305f;--blau:light-dark(#3d3f94,#b5b6ff);--berg:#57407f}
-[data-s=start]{--band:#3a1d6e;--mi:#c2476f;--warm:#ffb866;--blau:light-dark(#6a2f8f,#dcb0ff);--berg:#ea7a63}
+[data-s=start]{--band:#1668b8;--mi:#2f8ad6;--warm:#a9dff7;--blau:light-dark(#0f5aa6,#8fc8ff);--berg:#2f8ad6}
 [data-s=v-reise]{--band:#174a94;--mi:#174a94;--warm:#174a94;--blau:light-dark(#174a94,#8fbcff);--berg:color-mix(in srgb,#174a94 45%,#fff)}
 [data-s=v-touren]{--band:#0d6a4a;--mi:#0d6a4a;--warm:#0d6a4a;--blau:light-dark(#0d6a4a,#7fdcb0);--berg:color-mix(in srgb,#0d6a4a 45%,#fff)}
 [data-s=v-standort]{--band:#b0430f;--mi:#b0430f;--warm:#b0430f;--blau:light-dark(#b0430f,#ffb088);--berg:color-mix(in srgb,#b0430f 45%,#fff)}
@@ -44,9 +44,9 @@ nav a[aria-current]{color:var(--blau);font-weight:700}nav a svg{padding:3px 14px
 .bild .f1{fill:#2f6fd0}.bild .f2{fill:#f4b9a6}.bild .f3{fill:#7d4fb8}.bild .f4{fill:#39a9c9}.bild .weiss{fill:#fff}.bild .wolke{fill:#fff;opacity:.75}.bild .spur{fill:none;stroke:#fff;stroke-width:2;stroke-dasharray:7 7;opacity:.8}
 .bild .nadel{fill:#1d5c46}.bild .dach{fill:#b8452f}.bild .turm{fill:#35245f}.bild .licht{fill:#ffd873}.bild .mast{fill:none;stroke:#35245f;stroke-width:2.5}.bild .k1{fill:#f08a6c}.bild .gipfel{fill:#fff1de}.bild .k2{fill:#a8456f}.bild .k3{fill:#4d2560}.bild .see{fill:#14658f}.bild .glanz{fill:none;stroke:#ffd9a0;stroke-width:4;opacity:.85}
 .bild .meer{fill:#127fa6}.bild .welle{fill:none;stroke:#c9f0f5;stroke-width:2.4}.bild .rot{fill:#e2452c}.bild .schicht{fill:none;stroke:#ffd9b0;stroke-width:3;opacity:.45}.bild .schnee{fill:#ffc3a8;opacity:.75}.bild .fall{fill:none;stroke:#e9fbff;stroke-width:4}.bild .vogel{fill:none;stroke:#fff;stroke-width:2.2}
-.start{position:fixed;inset:0;z-index:20;background:linear-gradient(#3a1d6e 12%,#8d3578 34%,#e2606a 50%,#ffb866 66%);color:#fff;transition:opacity .42s,transform .42s;overflow:hidden}.start.aus{opacity:0;transform:scale(1.04);pointer-events:none}
-.start .bild{position:absolute;inset:auto 0 0;width:100%;height:72%}.start .titel{position:absolute;inset:max(9%,env(safe-area-inset-top)) 24px auto;text-align:center;font-size:18px}.start strong{display:block;font-size:42px;line-height:1.08;margin:6px 0 14px;text-wrap:balance}.start p{margin:4px 0}.start .zahl{display:inline-block;background:#fff;color:#5a2472;font-weight:700;font-size:20px;border-radius:999px;padding:7px 20px;margin-bottom:8px}
-.band.willkommen{background:linear-gradient(#3a1d6e 22%,#b8406f 40%,#ffb866 62%)}.band.willkommen .bild{height:clamp(320px,96vw,460px)}
+.start{position:fixed;inset:0;z-index:20;background:linear-gradient(#1668b8 26%,#2279c8 36%,#58b2ec 50%,#c4ebfa 67%);color:#fff;transition:opacity .42s,transform .42s;overflow:hidden}.start.aus{opacity:0;transform:scale(1.04);pointer-events:none}
+.start .bild{position:absolute;inset:auto 0 0;width:100%;height:72%}.start .titel{position:absolute;inset:max(9%,env(safe-area-inset-top)) 24px auto;text-align:center;font-size:18px}.start strong{display:block;font-size:42px;line-height:1.08;margin:6px 0 14px;text-wrap:balance}.start p{margin:4px 0}.start .zahl{display:inline-block;background:#ffd63f;color:#12365c;font-weight:700;font-size:20px;border-radius:999px;padding:7px 20px;margin-bottom:8px}
+.band.willkommen{background:linear-gradient(#1668b8 22%,#58b2ec 44%,#c4ebfa 62%)}.band.willkommen .bild{height:clamp(320px,96vw,460px)}
 [hidden]{display:none!important}
 .tagwahl{display:flex;gap:6px;overflow-x:auto;padding:4px 0 12px;scrollbar-width:none}
 .tagwahl button{flex:none;border:2px solid #ffffff80;border-radius:12px;background:var(--band);color:#fff;padding:7px 11px;min-height:44px;font-size:15px}

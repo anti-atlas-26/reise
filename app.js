@@ -1,6 +1,6 @@
 'use strict';
 {
-const VERSION='1.4';
+const VERSION='1.5';
 const $=s=>document.querySelector(s);
 /* Elemente immer über Text bauen, nie über HTML aus Daten */
 const h=(tag,att,...kinder)=>{const e=document.createElement(tag);for(const k in att||{}){const v=att[k];if(v===false||v==null)continue;if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k==='wert')e.value=v;else if(k==='an')e.checked=v;else e.setAttribute(k,v===true?'':v)}for(const c of kinder.flat())if(c!=null&&c!==false)e.append(c);return e};
@@ -88,16 +88,24 @@ const bild=(n,a)=>{const B=400,H=170,b=[];const mi=a?Math.min(...a):0,sp=a?Math.
  if(n==='flug')b.push(flieger(190,34,.95));if(n==='heim')b.push(flieger(262,40,.95));
  if(['tal','berge','canyon'].includes(n))b.push(pf('M168 34q6 -6 10 0q4 -6 10 0M200 48q5 -5 8 0q3 -5 8 0','vogel'));
  return svg('svg',{viewBox:`0 0 ${B} ${H}`,preserveAspectRatio:'xMidYMax slice','aria-hidden':'true',class:'bild'},...b)};
-/* Titelbild für jede Reise: Berge, Stadt und Meer */
+/* Titelbild für jede Reise: Berge, Stadt und Meer an einem Sonnentag */
+const ff=(d,f)=>pf(d,'',{fill:f}),strich=(d,f,b)=>pf(d,'',{fill:'none',stroke:f,'stroke-width':b});
+const stadtTag=(x,y,g)=>svg('g',{transform:`translate(${x} ${y}) scale(${g})`},
+ ff('M0 0V-34H24V0Z','#f4c95d'),ff('M-3 -33L12 -47L27 -33Z','#c9503a'),ff('M24 0V-56H46V0Z','#fff3df'),ff('M22 -55H48V-60H22Z','#d9694a'),
+ ff('M46 0V-28H66V0Z','#ef8a6b'),ff('M43 -27L56 -39L69 -27Z','#a93f36'),ff('M66 0V-70H82V0Z','#f7e3bf'),ff('M63 -69L74 -98L85 -69Z','#2f8f86'),
+ ff('M82 0V-40H104V0Z','#8fc7d8'),ff('M80 -39H106V-44H80Z','#3f7f9b'),ff('M104 0V-26H122V0Z','#fff3df'),ff('M101 -25L113 -37L125 -25Z','#c9503a'),
+ ff('M122 0V-62H146V0Z','#f29f58'),ff('M120 -61H148V-66H120Z','#b5532f'),ff('M146 0V-34H180V0Z','#fff8ec'),ff('M149 -34Q163 -62 177 -34Z','#2f8f86'),strich('M163 -50V-60','#2f8f86',2.5),
+ ff('M180 0V-30H200V0Z','#f4c95d'),ff('M177 -29L190 -42L203 -29Z','#a93f36'),
+ ff('M6 -25h5v7h-5zM14 -25h5v7h-5zM6 -12h5v7h-5zM29 -48h5v7h-5zM37 -48h5v7h-5zM29 -34h5v7h-5zM37 -34h5v7h-5zM29 -20h5v7h-5zM37 -20h5v7h-5zM51 -20h5v7h-5zM58 -20h5v7h-5zM71 -60h6v9h-6zM71 -42h6v9h-6zM71 -24h6v9h-6zM87 -32h5v7h-5zM95 -32h5v7h-5zM87 -18h5v7h-5zM95 -18h5v7h-5zM110 -18h6v7h-6zM127 -54h5v7h-5zM136 -54h5v7h-5zM127 -40h5v7h-5zM136 -40h5v7h-5zM127 -26h5v7h-5zM136 -26h5v7h-5zM152 -25h5v9h-5zM161 -25h5v9h-5zM170 -25h5v9h-5zM187 -21h5v7h-5z','#33668c'));
 const titelbild=()=>svg('svg',{viewBox:'0 0 400 520',preserveAspectRatio:'xMidYMax slice','aria-hidden':'true',class:'bild'},
- pf('M22 34h1M44 84h1M16 128h1M366 22h1M386 76h1M352 116h1','stern'),...[[92,'hof'],[68,'hof'],[45,'sonne']].map(([q,k])=>svg('circle',{cx:246,cy:214,r:q,class:k})),
- flieger(118,166,.9),
- pf('M0 318L40 276L78 300L128 232L176 292L214 262L262 310L316 226L362 284L400 250V420H0Z','k1'),pf('M128 232L152 262L141 260L131 270L120 258L108 259ZM316 226L342 259L329 256L319 268L308 255L296 254Z','gipfel'),
- pf('M0 352L58 312L104 340L160 302L226 350L284 318L344 292L400 330V420H0Z','k2'),
- stadt(-6,404,1.12),stadt(231,404,.42),pf('M302 410Q336 366 372 362T400 352V410Z','k3'),tanne(352,374,.8),tanne(388,362,1),leuchtturm(326,386,1),
- pf('M0 400H400V520H0Z','see'),pf('M214 414h64M224 428h44M206 442h78M230 456h32M220 470h52','glanz'),
- pf('M20 424q9 -6 18 0t18 0t18 0M120 446q9 -6 18 0t18 0M318 430q9 -6 18 0t18 0t18 0M36 476q9 -6 18 0t18 0t18 0M300 486q9 -6 18 0t18 0t18 0M150 496q9 -6 18 0t18 0','welle'),
- boot(112,472,1.5),boot(338,454,.8));
+ svg('circle',{cx:262,cy:196,r:74,fill:'#ffffff',opacity:.22}),...Array.from({length:12},(_,i)=>{const w=i*Math.PI/6,c=Math.cos(w),n=Math.sin(w);return strich(`M${(262+c*54).toFixed(1)} ${(196+n*54).toFixed(1)}L${(262+c*68).toFixed(1)} ${(196+n*68).toFixed(1)}`,'#ffdf5e',5)}),svg('circle',{cx:262,cy:196,r:43,fill:'#ffd63f'}),
+ wolke(16,226,1.25),wolke(326,176,1),wolke(48,162,.7),flieger(142,186,.9),
+ ff('M0 318L40 276L78 300L128 232L176 292L214 262L262 310L316 226L362 284L400 250V420H0Z','#7f9fc6'),ff('M128 232L156 266L143 263L131 274L119 262L103 266ZM316 226L346 264L331 260L319 273L306 259L292 263Z','#ffffff'),ff('M128 232L176 292L160 306L134 274ZM316 226L362 284L350 296L322 272Z','#6687b3'),
+ ff('M0 352L58 312L104 340L160 302L226 350L284 318L344 292L400 330V420H0Z','#69b36b'),ff('M0 378Q70 336 150 366T300 356T400 346V420H0Z','#4a9a58'),
+ stadtTag(8,404,1.12),ff('M262 410Q318 372 356 366T400 352V410Z','#2f8049'),tanne(300,392,.6),tanne(364,372,.85),tanne(390,360,1),leuchtturm(334,388,1.05),
+ ff('M0 400H400V520H0Z','#1a9fc2'),ff('M0 400H400V409Q300 403 200 408T0 407Z','#8fe3e6'),ff('M0 470Q100 458 200 470T400 468V520H0Z','#1387ad'),
+ strich('M232 424h64M244 440h40M228 456h72','#fff6c2',4),strich('M20 430q9 -6 18 0t18 0t18 0M150 446q9 -6 18 0t18 0M318 434q9 -6 18 0t18 0t18 0M36 486q9 -6 18 0t18 0t18 0M300 494q9 -6 18 0t18 0t18 0M170 500q9 -6 18 0t18 0','#d6f7f8',2.6),
+ boot(112,474,1.5),boot(338,462,.85));
 /* Kurz beim Öffnen zeigen, Tippen schließt sofort; höchstens alle 30 Minuten, nie vor Notfall oder Standort */
 const start=()=>{if(!R||!['','#heute'].includes(location.hash)||matchMedia('(prefers-reduced-motion:reduce)').matches||Date.now()-lies('start',0)<18e5)return;schreib('start',Date.now());
  const a=R.tage[0].datum,z=R.tage[R.tage.length-1].datum,n=tageBis(a),km=R.touren.reduce((x,t)=>x+t.m,0)/1000,i=R.tage.findIndex(t=>t.datum===heuteIso());
